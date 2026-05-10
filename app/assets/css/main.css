@@ -1,0 +1,181 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;500;700;800&display=swap");
+
+:root {
+  --brand: #ea4d47;
+  --accent: #2b68c9;
+  --warning: #f1b453;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#__nuxt {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: "Manrope", sans-serif;
+  color: #1d1d1f;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.map-card,
+.route-map {
+  position: relative;
+  min-height: 134px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(245, 239, 231, 0.75)),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 30px,
+      rgba(0, 0, 0, 0.02) 30px,
+      rgba(0, 0, 0, 0.02) 31px
+    );
+}
+
+.map-card__grid::before,
+.map-card__grid::after {
+  content: "";
+  position: absolute;
+  background: rgba(119, 113, 104, 0.14);
+  border-radius: 4px;
+}
+
+.map-card__grid::before {
+  inset: 36px 92px 50px 46px;
+  box-shadow:
+    82px -16px 0 0 rgba(119, 113, 104, 0.14),
+    48px 28px 0 0 rgba(119, 113, 104, 0.14),
+    102px 6px 0 0 rgba(119, 113, 104, 0.14);
+}
+
+.map-card__grid::after {
+  width: 8px;
+  height: 8px;
+  left: 44px;
+  bottom: 40px;
+  border-radius: 50%;
+  box-shadow:
+    74px -18px 0 0 rgba(43, 104, 201, 0.6),
+    122px -46px 0 0 rgba(43, 104, 201, 0.6);
+}
+
+.map-card__pin,
+.route-marker {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--brand);
+}
+
+.map-card__pin::after,
+.route-marker::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.map-card__pin--a {
+  left: 46%;
+  top: 38%;
+}
+
+.map-card__pin--b {
+  left: 62%;
+  top: 20%;
+  background: var(--warning);
+}
+
+.map-card__pin--c {
+  left: 28%;
+  top: 55%;
+  background: var(--accent);
+}
+
+.route-tag {
+  position: absolute;
+  top: 24px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(43, 104, 201, 0.84);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.route-tag--left {
+  left: 42px;
+}
+
+.route-tag--right {
+  right: 40px;
+}
+
+.route-line {
+  position: absolute;
+  left: 70px;
+  top: 60px;
+  width: 150px;
+  border-top: 2px dashed rgba(43, 104, 201, 0.42);
+  transform: rotate(-18deg);
+}
+
+.route-line--short {
+  left: 94px;
+  top: 48px;
+  width: 62px;
+  transform: rotate(16deg);
+}
+
+.route-marker {
+  left: 52%;
+  top: 42%;
+}
+
+.inline-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.inline-link {
+  color: #2b68c9;
+  font-weight: 800;
+}

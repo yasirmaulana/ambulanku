@@ -1,0 +1,5 @@
+project_id = "ambulansku"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seeds/demo.sql"]
