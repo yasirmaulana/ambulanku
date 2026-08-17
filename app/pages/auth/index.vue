@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AuthProfileForm } from "~/types/domain"
+import type { AppIconName } from "~/utils/icons"
 import { FetchError } from "ofetch"
 
 const { session, profile, initAuth, requestOtp, verifyOtp, signOut } =
@@ -26,6 +27,13 @@ const state = reactive({
 const phoneFieldError = computed(() =>
   state.error.toLowerCase().includes("nomor") ? state.error : ""
 )
+
+const navItems: Array<{ label: string; icon: AppIconName; to: string }> = [
+  { label: "Beranda", icon: "home", to: "/" },
+  { label: "Riwayat", icon: "history", to: "/riwayat" },
+  { label: "Akun", icon: "account", to: "/auth" },
+  { label: "Mitra", icon: "partner", to: "/mitra" }
+]
 
 function getRequestErrorMessage(
   error: unknown,
@@ -69,13 +77,6 @@ function getRequestErrorMessage(
 
   return statusMessage
 }
-
-const navItems = [
-  { label: "Beranda", icon: "home", to: "/" },
-  { label: "Riwayat", icon: "history", to: "/riwayat" },
-  { label: "Akun", icon: "account", to: "/auth" },
-  { label: "Mitra", icon: "partner", to: "/mitra" }
-]
 
 onMounted(async () => {
   await initAuth()
@@ -130,99 +131,99 @@ async function submitOtpVerification() {
 </script>
 
 <template>
-  <main class="grid h-dvh min-h-dvh justify-items-center overflow-hidden bg-[radial-gradient(circle_at_10%_10%,rgba(43,104,201,0.14),transparent_26%),linear-gradient(180deg,#f7fbff_0%,#edf5ff_100%)] p-0">
+  <main class="grid h-dvh min-h-dvh justify-items-center overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(250,188,63,0.16),transparent_28%),radial-gradient(circle_at_top_right,rgba(24,29,39,0.08),transparent_24%),linear-gradient(180deg,#fffbf5_0%,#f5efe5_100%)] p-0">
     <PhoneShell
       title="Akun AmbulansKu"
       subtitle="Masuk pasien · OTP WhatsApp"
       back-to="/"
       action-to="/cari"
-      action-label="Buka pemesanan"
+      action-label="Pemesanan"
       action-icon="external"
     >
-      <div class="grid gap-4 px-4 py-5">
-        <section class="rounded-[24px] border border-white/70 bg-white/80 p-5 shadow-[0_14px_30px_rgba(59,42,32,0.08)] backdrop-blur">
+      <div class="grid gap-4 px-4 py-5 min-[460px]:gap-5 min-[460px]:px-5 min-[460px]:py-6">
+        <section class="surface-card border-white/70 bg-white/90 p-5 backdrop-blur min-[460px]:p-6">
           <template v-if="session.isAuthenticated">
-            <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-stone-500">Akun aktif</p>
-            <h2 class="mt-2 font-['Space_Grotesk'] text-[1.6rem] font-extrabold leading-tight tracking-[-0.03em] text-stone-900">
+            <p class="section-label">Akun aktif</p>
+            <h2 class="mt-2 text-[1.55rem] font-extrabold leading-tight tracking-[-0.03em] text-gray-900 min-[460px]:text-[1.75rem]">
               Anda sudah masuk ke AmbulansKu.
             </h2>
-            <p class="mt-3 text-sm leading-6 text-stone-600">
+            <p class="mt-3 text-sm leading-6 text-gray-600">
               Session pasien sudah aktif. Anda bisa lanjut membuat order, membuka area mitra,
               atau keluar dari akun ini.
             </p>
           </template>
           <template v-else>
-            <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-stone-500">Login pasien</p>
-            <h2 class="mt-2 font-['Space_Grotesk'] text-[1.6rem] font-extrabold leading-tight tracking-[-0.03em] text-stone-900">
+            <p class="section-label">Login pasien</p>
+            <h2 class="mt-2 text-[1.55rem] font-extrabold leading-tight tracking-[-0.03em] text-gray-900 min-[460px]:text-[1.75rem]">
               Akses AmbulansKu dengan OTP WhatsApp.
             </h2>
-            <p class="mt-3 text-sm leading-6 text-stone-600">
+            <p class="mt-3 text-sm leading-6 text-gray-600">
               Masukkan nama lengkap dan nomor WhatsApp. Sistem akan mengirim kode OTP
               untuk login atau registrasi otomatis.
             </p>
-            <p class="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-700">
+            <p class="mt-3 rounded-2xl bg-warning-50 px-4 py-3 text-sm leading-6 text-warning-700">
               Nomor WhatsApp harus unik per akun dan tidak bisa dipakai oleh dua pengguna berbeda.
             </p>
           </template>
         </section>
 
-        <div class="grid gap-4 rounded-[24px] border border-white/70 bg-white/85 p-5 shadow-[0_14px_30px_rgba(59,42,32,0.08)] backdrop-blur">
+        <section class="surface-card border-white/70 bg-white/90 p-4 backdrop-blur min-[460px]:p-5">
           <template v-if="session.isAuthenticated">
-            <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-stone-500">Session aktif</p>
-            <h2 class="text-2xl font-black tracking-[-0.03em] text-stone-900">
+            <p class="section-label">Session aktif</p>
+            <h2 class="mt-2 text-2xl font-black tracking-[-0.03em] text-gray-900">
               {{ profile?.fullName ?? profile?.phone ?? "Pengguna AmbulansKu" }}
             </h2>
-            <p class="text-sm text-stone-500">{{ profile?.phone }}</p>
-            <p class="text-sm text-stone-500">Role: {{ profile?.role ?? "patient" }}</p>
-            <p class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-700">
+            <p class="text-sm text-gray-500">{{ profile?.phone }}</p>
+            <p class="text-sm text-gray-500">Role: {{ profile?.role ?? "patient" }}</p>
+            <p class="mt-3 rounded-2xl bg-success-50 px-4 py-3 text-sm leading-6 text-success-700">
               Anda sudah login. Sekarang Anda bisa kembali ke halaman pemesanan dan
               membuat order yang tersimpan ke database.
             </p>
             <div class="grid gap-3">
-              <NuxtLink class="inline-flex items-center justify-center rounded-[20px] bg-gradient-to-b from-rose-500 to-rose-600 px-5 py-4 text-base font-extrabold text-white shadow-[0_18px_32px_rgba(234,77,71,0.28)]" to="/cari">Lanjut pesan ambulans</NuxtLink>
+              <NuxtLink class="btn-primary-lg inline-flex items-center justify-center !rounded-2xl !text-base !font-extrabold !text-black shadow-[0_16px_32px_rgba(178,133,45,0.28)]" to="/cari">
+                Lanjut pesan ambulans
+              </NuxtLink>
               <NuxtLink
                 v-if="profile?.role === 'partner_admin' || profile?.role === 'admin' || profile?.role === 'operator'"
-                class="inline-flex items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-600"
+                class="btn-secondary inline-flex items-center justify-center !rounded-2xl !border-blue-100 !bg-blue-50 !px-4 !py-3 text-sm !font-bold !text-blue-600"
                 to="/mitra"
               >
                 Buka area mitra
               </NuxtLink>
               <NuxtLink
                 v-if="profile?.role === 'admin' || profile?.role === 'operator'"
-                class="inline-flex items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-600"
+                class="btn-secondary inline-flex items-center justify-center !rounded-2xl !border-blue-100 !bg-blue-50 !px-4 !py-3 text-sm !font-bold !text-blue-600"
                 to="/admin"
               >
                 Buka panel admin
               </NuxtLink>
-              <button class="inline-flex items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-600" @click="signOut()">Keluar</button>
+              <button class="btn-secondary inline-flex items-center justify-center !rounded-2xl !border-blue-100 !bg-blue-50 !px-4 !py-3 text-sm !font-bold !text-blue-600" @click="signOut()">
+                Keluar
+              </button>
             </div>
           </template>
 
           <form v-else-if="otpStep === 'request'" class="grid gap-4" @submit.prevent="submitOtpRequest">
-            <label class="grid gap-2 text-sm font-bold text-stone-700">
+            <label class="grid gap-2 label-text">
               <span>Nama lengkap</span>
-              <input v-model="form.fullName" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none ring-0 placeholder:text-stone-400 focus:border-rose-300" type="text" placeholder="Rizky Darmawan" required>
+              <input v-model="form.fullName" class="input-field" type="text" placeholder="Rizky Darmawan" required>
             </label>
-            <label class="grid gap-2 text-sm font-bold text-stone-700">
+            <label class="grid gap-2 label-text">
               <span>Nomor WhatsApp</span>
               <input
                 v-model="form.phone"
-                class="w-full rounded-2xl border bg-white px-4 py-3 text-sm text-stone-900 outline-none ring-0 placeholder:text-stone-400"
-                :class="
-                  phoneFieldError
-                    ? 'border-rose-300 focus:border-rose-400'
-                    : 'border-stone-200 focus:border-rose-300'
-                "
+                class="input-field"
+                :class="phoneFieldError ? 'input-field--error' : ''"
                 type="tel"
                 placeholder="081234567890"
                 required
               >
             </label>
 
-            <p v-if="state.message" class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-700">{{ state.message }}</p>
-            <p v-if="state.error" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700">{{ state.error }}</p>
+            <p v-if="state.message" class="rounded-2xl bg-success-50 px-4 py-3 text-sm leading-6 text-success-700">{{ state.message }}</p>
+            <p v-if="state.error" class="rounded-2xl bg-error-50 px-4 py-3 text-sm leading-6 text-error-700">{{ state.error }}</p>
 
-            <button class="inline-flex items-center justify-center rounded-[20px] bg-gradient-to-b from-rose-500 to-rose-600 px-5 py-4 text-base font-extrabold text-white shadow-[0_18px_32px_rgba(234,77,71,0.28)] disabled:opacity-70" :disabled="state.sending">
+            <button class="btn-primary-lg inline-flex items-center justify-center !rounded-2xl !text-base !font-extrabold !text-black shadow-[0_16px_32px_rgba(178,133,45,0.28)] disabled:opacity-70" :disabled="state.sending">
               {{ state.sending ? "Mengirim..." : "Kirim OTP WhatsApp" }}
             </button>
           </form>
@@ -233,11 +234,11 @@ async function submitOtpVerification() {
               kode 6 digit yang Anda terima di WhatsApp.
             </div>
 
-            <label class="grid gap-2 text-sm font-bold text-stone-700">
+            <label class="grid gap-2 label-text">
               <span>Kode OTP</span>
               <input
                 v-model="otpCode"
-                class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none ring-0 placeholder:text-stone-400 focus:border-rose-300"
+                class="input-field"
                 type="text"
                 inputmode="numeric"
                 maxlength="6"
@@ -246,22 +247,22 @@ async function submitOtpVerification() {
               >
             </label>
 
-            <p v-if="state.message" class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-700">{{ state.message }}</p>
-            <p v-if="state.error" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700">{{ state.error }}</p>
+            <p v-if="state.message" class="rounded-2xl bg-success-50 px-4 py-3 text-sm leading-6 text-success-700">{{ state.message }}</p>
+            <p v-if="state.error" class="rounded-2xl bg-error-50 px-4 py-3 text-sm leading-6 text-error-700">{{ state.error }}</p>
 
-            <button class="inline-flex items-center justify-center rounded-[20px] bg-gradient-to-b from-rose-500 to-rose-600 px-5 py-4 text-base font-extrabold text-white shadow-[0_18px_32px_rgba(234,77,71,0.28)] disabled:opacity-70" :disabled="state.sending">
+            <button class="btn-primary-lg inline-flex items-center justify-center !rounded-2xl !text-base !font-extrabold !text-black shadow-[0_16px_32px_rgba(178,133,45,0.28)] disabled:opacity-70" :disabled="state.sending">
               {{ state.sending ? "Memverifikasi..." : "Verifikasi OTP" }}
             </button>
 
             <button
-              class="inline-flex items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-600"
+              class="btn-secondary inline-flex items-center justify-center !rounded-2xl !border-blue-100 !bg-blue-50 !px-4 !py-3 text-sm !font-bold !text-blue-600"
               type="button"
               @click="otpStep = 'request'; otpCode = ''; state.error = ''; state.message = ''"
             >
               Ganti nomor WhatsApp
             </button>
           </form>
-        </div>
+        </section>
       </div>
 
       <template #nav>

@@ -1,9 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;500;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&display=swap");
 
 :root {
-  --brand: #ea4d47;
-  --accent: #2b68c9;
-  --warning: #f1b453;
+  --brand: var(--brand-500);
+  --accent: var(--brand-600);
+  --warning: var(--warning-500);
 }
 
 *,
@@ -21,8 +21,11 @@ body,
 }
 
 body {
-  font-family: "Manrope", sans-serif;
-  color: #1d1d1f;
+  font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--gray-900);
+  background: var(--gray-50);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .scrollbar-none {
@@ -47,6 +50,13 @@ button:disabled {
   cursor: not-allowed;
 }
 
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* Utility tokens used by legacy markup */
 .map-card,
 .route-map {
   position: relative;
@@ -176,6 +186,161 @@ button:disabled {
 }
 
 .inline-link {
-  color: #2b68c9;
+  color: var(--brand-600);
   font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Component primitives */
+.btn-primary {
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xl);
+  background-color: var(--brand-400);
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--color-black);
+  box-shadow:
+    0 1px 2px rgba(10, 13, 18, 0.05),
+    inset 0 0 0 1px rgba(10, 13, 18, 0.18),
+    inset 0 -2px 0 rgba(10, 13, 18, 0.05);
+  transition: color, background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-500);
+}
+
+.btn-primary-lg {
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xl);
+  background-color: var(--brand-400);
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  color: var(--color-black);
+  box-shadow:
+    0 1px 2px rgba(10, 13, 18, 0.05),
+    inset 0 0 0 1px rgba(10, 13, 18, 0.18),
+    inset 0 -2px 0 rgba(10, 13, 18, 0.05);
+  transition: color, background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-primary-lg:hover {
+  background-color: var(--brand-500);
+}
+
+.btn-secondary {
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--gray-200);
+  background-color: var(--color-white);
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--gray-900);
+  box-shadow:
+    0 1px 2px rgba(10, 13, 18, 0.05),
+    inset 0 0 0 1px rgba(10, 13, 18, 0.18),
+    inset 0 -2px 0 rgba(10, 13, 18, 0.05);
+  transition: color, background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-secondary:hover {
+  background-color: var(--gray-50);
+}
+
+.surface-card {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--gray-200);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.surface-soft {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--gray-200);
+  background-color: var(--gray-50);
+}
+
+.input-field {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  background-color: var(--color-white);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--gray-900);
+  outline: none;
+  transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.input-field::placeholder {
+  color: var(--gray-400);
+}
+
+.input-field:focus {
+  border-color: var(--brand-400);
+  box-shadow: var(--focus-ring-brand);
+}
+
+.input-field--error {
+  border-color: var(--error-300);
+}
+
+.input-field--error:focus {
+  border-color: var(--error-400);
+  box-shadow: var(--focus-ring-error);
+}
+
+.label-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gray-500);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.badge-success {
+  background-color: var(--success-50);
+  color: var(--success-700);
+}
+
+.badge-warning {
+  background-color: var(--warning-50);
+  color: var(--warning-700);
+}
+
+.badge-error {
+  background-color: var(--error-50);
+  color: var(--error-700);
+}
+
+.badge-info {
+  background-color: #eff8ff;
+  color: #175cd3;
 }

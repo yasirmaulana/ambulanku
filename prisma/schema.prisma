@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AblUser {
+  id          String   @id @default(uuid())
+  phone       String   @unique
+  fullName    String
+  role        String   @default("patient")
+  isActive    Boolean  @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  profiles  AblProfile[]
+  otps      AblOtp[]
+  orders    AblOrder[]
+  partners  AblPartner[]
+
+  @@map("abl_users")
+}
+
+model AblProfile {
+  id        String   @id
+  fullName  String
+  phone     String?  @unique
+  role      String   @default("patient")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user AblUser @relation(fields: [id], references: [id])
+
+  @@map("abl_profiles")
+}
+
+model AblOtp {
+  id           String    @id @default(uuid())
+  phone        String
+  purpose      String    @default("login")
+  otpHash      String
+  expiresAt    DateTime
+  verifiedAt   DateTime?
+  attemptCount Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  userId String?
+  user   AblUser? @relation(fields: [userId], references: [id])
+
+  @@map("abl_otps")
+}
+
+model AblPartner {
+  id                   String   @id
+  ownerUserId          String
+  name                 String
+  legalName            String?
+  slug                 String   @unique
+  city                 String
+  operationalRadiusKm  Int      @default(15)
+  verificationStatus   String   @default("pending")
+  isActive             Boolean  @default(false)
+  stnkUrl              String?
+  sioUrl               String?
+  fleetPhotoUrl        String?
+  bankName             String?
+  bankAccountNumber    String?
+  bankAccountHolder    String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  owner      AblUser             @relation(fields: [ownerUserId], references: [id])
+  units      AblAmbulanceUnit[]
+  priceRules AblPartnerPriceRule[]
+  orders     AblOrder[]
+
+  @@map("abl_partners")
+}
+
+model AblPartnerPriceRule {
+  id          String @id @default(uuid())
+  partnerId   String
+  serviceType String
+  minAmount   Int
+  maxAmount   Int
+
+  partner AblPartner @relation(fields: [partnerId], references: [id])
+
+  @@map("abl_partner_price_rules")
+}
+
+model AblAmbulanceUnit {
+  id           String   @id
+  partnerId    String
+  unitCode     String
+  serviceType  String
+  supportLevel String
+  badgeLabel   String?
+  plateNumber  String?
+  baseArea     String
+  cardColor    String   @default("mint")
+  isActive     Boolean  @default(true)
+  isAvailable  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  partner     AblPartner          @relation(fields: [partnerId], references: [id])
+  assignments AblDriverAssignment[]
+  orders      AblOrder[]
+
+  @@map("abl_ambulance_units")
+}
+
+model AblOrder {
+  id                   String    @id @default(uuid())
+  orderNumber          String    @unique
+  patientUserId        String?
+  partnerId            String?
+  selectedUnitId       String?
+  serviceType          String
+  status               String    @default("pending_confirmation")
+  paymentStatus        String    @default("unpaid")
+  paymentMethod        String    @default("manual_transfer_admin")
+  customerName         String
+  customerPhone        String
+  pickupAddress        String
+  destinationAddress   String
+  notes                String?
+  estimatedPriceMin    Int?
+  estimatedPriceMax    Int?
+  paymentProofUrl      String?
+  paymentSubmittedAt   DateTime?
+  paidAt               DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  patient         AblUser?             @relation(fields: [patientUserId], references: [id])
+  partner         AblPartner?          @relation(fields: [partnerId], references: [id])
+  selectedUnit    AblAmbulanceUnit?    @relation(fields: [selectedUnitId], references: [id])
+  statusHistory   AblOrderStatusHistory[]
+  driverAssignment AblDriverAssignment?
+
+  @@map("abl_orders")
+}
+
+model AblOrderStatusHistory {
+  id        String   @id @default(uuid())
+  orderId   String
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+
+  order AblOrder @relation(fields: [orderId], references: [id])
+
+  @@map("abl_order_status_history")
+}
+
+model AblDriverAssignment {
+  id        String   @id @default(uuid())
+  orderId   String   @unique
+  unitId    String
+  createdAt DateTime @default(now())
+
+  order AblOrder         @relation(fields: [orderId], references: [id])
+  unit  AblAmbulanceUnit @relation(fields: [unitId], references: [id])
+
+  @@map("abl_driver_assignments")
+}
+
+model AblAppSetting {
+  key       String   @id
+  valueJson Json
+  updatedAt DateTime @updatedAt
+
+  @@map("abl_app_settings")
+}
+

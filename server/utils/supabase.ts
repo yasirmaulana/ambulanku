@@ -1,5 +1,5 @@
-import { createClient } from "@supabase/supabase-js"
 import { createHmac, randomInt } from "node:crypto"
+import { getDb } from "./db"
 
 const SESSION_COOKIE_NAME = "ambulansku_session"
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 14
@@ -8,42 +8,6 @@ type SessionPayload = {
   sub: string
   phone: string
   exp: number
-}
-
-function pickRole(record: Record<string, unknown> | null | undefined) {
-  if (!record) {
-    return null
-  }
-
-  const appRole = record.app_role
-  if (typeof appRole === "string" && appRole.trim()) {
-    return appRole
-  }
-
-  const role = record.role
-  if (typeof role === "string" && role.trim()) {
-    return role
-  }
-
-  return null
-}
-
-function resolveEffectiveRole(input: {
-  user: Record<string, unknown> | null | undefined
-  profile: Record<string, unknown> | null | undefined
-}) {
-  const profileRole = pickRole(input.profile)
-  const userRole = pickRole(input.user)
-
-  if (!profileRole) {
-    return userRole ?? "patient"
-  }
-
-  if (profileRole === "patient" && userRole && userRole !== "patient") {
-    return userRole
-  }
-
-  return profileRole
 }
 
 function toBase64Url(input: string) {
@@ -167,17 +131,6 @@ export function clearAppSessionCookie(event: Parameters<typeof deleteCookie>[0])
   })
 }
 
-export function getSupabaseConfig() {
-  const config = useRuntimeConfig()
-
-  return {
-    url: config.public.supabaseUrl,
-    anonKey: config.public.supabaseAnonKey,
-    secretKey: config.supabaseSecretKey,
-    fonnteToken: config.fonnteToken
-  }
-}
-
 export function getAdminPaymentAccount() {
   const config = useRuntimeConfig()
 
@@ -199,29 +152,9 @@ export function getAdminPaymentAccount() {
   }
 }
 
-export function hasSupabaseServerConfig() {
-  const { url, anonKey, secretKey } = getSupabaseConfig()
-  return Boolean(url && (secretKey || anonKey))
-}
-
-export function createSupabaseServerClient() {
-  const { url, anonKey, secretKey } = getSupabaseConfig()
-  const activeKey = secretKey || anonKey
-
-  if (!url || !activeKey) {
-    throw createError({
-      statusCode: 500,
-      statusMessage:
-        "Supabase config belum lengkap. Isi URL project dan publishable key atau secret key."
-    })
-  }
-
-  return createClient(url, activeKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false
-    }
-  })
+export function getFonnteToken() {
+  const config = useRuntimeConfig()
+  return config.fonnteToken as string | undefined
 }
 
 export function getBearerToken(event: Parameters<typeof getHeader>[0]) {
@@ -245,56 +178,36 @@ export function getBearerToken(event: Parameters<typeof getHeader>[0]) {
 export async function getAuthenticatedAppUser(event: Parameters<typeof getHeader>[0]) {
   const token = getBearerToken(event)
   const payload = verifyAppSessionToken(token)
-  const supabase = createSupabaseServerClient()
+  const db = getDb()
 
-  const [{ data: user, error: userError }, { data: profile, error: profileError }] =
-    await Promise.all([
-      supabase
-        .from("app_users")
-        .select("*")
-        .eq("id", payload.sub)
-        .maybeSingle(),
-      supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", payload.sub)
-        .maybeSingle()
-    ])
+  const [user, profile] = await Promise.all([
+    db.ablUser.findUnique({ where: { id: payload.sub } }),
+    db.ablProfile.findUnique({ where: { id: payload.sub } })
+  ])
 
-  const error = userError ?? profileError
-  if (error) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: `Gagal mengambil sesi user: ${error.message}`
-    })
-  }
-
-  if (!user || !user.is_active) {
+  if (!user || !user.isActive) {
     throw createError({
       statusCode: 401,
       statusMessage: "Akun tidak ditemukan atau belum aktif."
     })
   }
 
-  const effectiveRole = resolveEffectiveRole({
-    user: user as Record<string, unknown> | null,
-    profile: profile as Record<string, unknown> | null
-  })
+  const effectiveRole = resolveEffectiveRole(user.role, profile?.role ?? null)
 
   return {
     token,
     user: {
-      id: String(user.id),
-      phone: String(user.phone),
-      email: typeof user.email === "string" ? user.email : null,
-      fullName: String(user.full_name),
+      id: user.id,
+      phone: user.phone,
+      email: null as string | null,
+      fullName: user.fullName,
       role: effectiveRole
     },
     profile: profile
       ? {
-          id: String(profile.id),
-          full_name: String(profile.full_name),
-          phone: profile.phone ? String(profile.phone) : null,
+          id: profile.id,
+          full_name: profile.fullName,
+          phone: profile.phone ?? null,
           role: effectiveRole
         }
       : null
@@ -318,8 +231,20 @@ export async function requireAppRole(
   return auth
 }
 
+function resolveEffectiveRole(userRole: string, profileRole: string | null) {
+  if (!profileRole) {
+    return userRole ?? "patient"
+  }
+
+  if (profileRole === "patient" && userRole && userRole !== "patient") {
+    return userRole
+  }
+
+  return profileRole
+}
+
 export async function sendWhatsAppViaFonnte(phone: string, message: string) {
-  const { fonnteToken } = getSupabaseConfig()
+  const fonnteToken = getFonnteToken()
 
   if (!fonnteToken) {
     throw createError({

@@ -3,13 +3,13 @@ import type {
   AmbulanceUnitInput,
   PartnerMeResponse,
   PartnerOnboardingPayload,
-  PartnerPriceInput,
   ServiceType
 } from "~/types/domain"
+import type { AppIconName } from "~/utils/icons"
 
 const { session, accessToken, profile, initAuth } = useSupabaseAuth()
 
-const navItems = [
+const navItems: Array<{ label: string; icon: AppIconName; to: string }> = [
   { label: "Dashboard", icon: "dashboard", to: "/mitra" },
   { label: "Armada", icon: "fleet", to: "/mitra/onboarding" },
   { label: "Pesanan", icon: "order", to: "/cari" },
@@ -200,17 +200,17 @@ onMounted(async () => {
       action-label="Buka akun"
       action-icon="account"
     >
-      <div class="grid gap-4 px-4 py-5">
-        <section class="rounded-[24px] border border-white/70 bg-white/80 p-5 shadow-[0_14px_30px_rgba(59,42,32,0.08)] backdrop-blur">
+      <div class="grid gap-4 px-4 py-5 min-[460px]:gap-5 min-[460px]:px-5 min-[460px]:py-6">
+        <section class="surface-card border-white/70 bg-white/90 p-5 backdrop-blur min-[460px]:p-6">
           <div class="mb-3 flex items-start gap-3">
-            <span class="grid h-11 w-11 place-items-center rounded-2xl bg-blue-100 text-blue-600">
+            <span class="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-600">
               <AppIcon :name="canEditOnboarding ? 'verified' : 'account'" size="lg" />
             </span>
             <div>
-              <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-stone-500">
+              <p class="section-label">
                 {{ canEditOnboarding ? "Status onboarding" : "Login mitra" }}
               </p>
-              <h2 class="mt-2 font-['Space_Grotesk'] text-[1.6rem] font-extrabold leading-tight tracking-[-0.03em] text-stone-900">
+              <h2 class="mt-2 text-[1.55rem] font-extrabold leading-tight tracking-[-0.03em] text-gray-900 min-[460px]:text-[1.75rem]">
                 {{
                   canEditOnboarding
                     ? existingPartner
@@ -221,7 +221,7 @@ onMounted(async () => {
               </h2>
             </div>
           </div>
-          <p class="text-sm leading-6 text-stone-600">
+          <p class="text-sm leading-6 text-gray-600">
             {{
               session.loading
                 ? "Memuat session mitra..."
@@ -236,7 +236,7 @@ onMounted(async () => {
           </p>
           <NuxtLink
             v-if="!canEditOnboarding && !session.loading"
-            class="mt-4 inline-flex items-center justify-center rounded-[20px] bg-gradient-to-b from-blue-500 to-blue-600 px-5 py-4 text-base font-extrabold text-white shadow-[0_18px_32px_rgba(43,104,201,0.28)]"
+            class="mt-4 inline-flex items-center justify-center rounded-2xl bg-blue-500 px-5 py-4 text-base font-extrabold text-white shadow-[0_18px_32px_rgba(43,104,201,0.28)]"
             to="/auth"
           >
             Masuk ke akun
@@ -244,208 +244,218 @@ onMounted(async () => {
         </section>
 
         <form class="grid gap-4" @submit.prevent="submit">
-            <section class="rounded-[24px] border border-white/70 bg-white/80 p-4 shadow-[0_14px_30px_rgba(59,42,32,0.08)] backdrop-blur">
-              <div class="mb-4 flex items-start gap-3">
-                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-rose-100 text-rose-500">
-                  <AppIcon name="organization" size="sm" />
-                </span>
-                <div>
-                  <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-stone-500">PIC & organisasi</p>
-                  <p class="mt-1 text-sm text-stone-600">Data penanggung jawab dan identitas lembaga operasional.</p>
-                </div>
+          <section class="surface-card border-white/70 bg-white/90 p-4 backdrop-blur min-[460px]:p-5">
+            <div class="mb-4 flex items-start gap-3">
+              <span class="grid h-10 w-10 place-items-center rounded-2xl bg-rose-50 text-rose-500">
+                <AppIcon name="organization" size="sm" />
+              </span>
+              <div>
+                <p class="section-label">PIC & organisasi</p>
+                <p class="mt-1 text-sm text-gray-600">Data penanggung jawab dan identitas lembaga operasional.</p>
               </div>
+            </div>
 
-              <div class="grid gap-3">
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Nama PIC</span>
-                  <input v-model="form.ownerFullName" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-stone-400 focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text" required>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>No. HP PIC</span>
-                  <input v-model="form.ownerPhone" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-stone-400 focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="tel" required>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Nama organisasi</span>
-                  <input v-model="form.organizationName" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-stone-400 focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text" required>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Nama legal</span>
-                  <input v-model="form.legalName" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-stone-400 focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text" required>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Kota operasional</span>
-                  <input v-model="form.city" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-stone-400 focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text" required>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Radius jangkauan (km)</span>
-                  <input v-model.number="form.operationalRadiusKm" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-stone-400 focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="number" min="1" required>
-                </label>
+            <div class="grid gap-3">
+              <label class="grid gap-2 label-text">
+                <span>Nama PIC</span>
+                <input v-model="form.ownerFullName" class="input-field" type="text" placeholder="Nama penanggung jawab" required>
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>No. HP PIC</span>
+                <input v-model="form.ownerPhone" class="input-field" type="tel" placeholder="081234567890" required>
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Nama organisasi</span>
+                <input v-model="form.organizationName" class="input-field" type="text" placeholder="PT Ambulans Sejahtera" required>
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Nama legal</span>
+                <input v-model="form.legalName" class="input-field" type="text" placeholder="Nama legal organisasi">
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Kota operasional</span>
+                <input v-model="form.city" class="input-field" type="text" placeholder="Depok" required>
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Radius jangkauan (km)</span>
+                <input v-model.number="form.operationalRadiusKm" class="input-field" type="number" min="1" placeholder="15" required>
+              </label>
+            </div>
+          </section>
+
+          <section class="surface-card border-white/70 bg-white/90 p-4 backdrop-blur min-[460px]:p-5">
+            <div class="mb-4 flex items-start gap-3">
+              <span class="grid h-10 w-10 place-items-center rounded-2xl bg-warning-50 text-warning-600">
+                <AppIcon name="document" size="sm" />
+              </span>
+              <div>
+                <p class="section-label">Dokumen legal</p>
+                <p class="mt-1 text-sm text-gray-600">Upload dokumen utama agar tim admin bisa memverifikasi akun.</p>
               </div>
-            </section>
+            </div>
 
-            <section class="rounded-[24px] border border-white/70 bg-white/80 p-4 shadow-[0_14px_30px_rgba(59,42,32,0.08)] backdrop-blur">
-              <div class="mb-4 flex items-start gap-3">
-                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-amber-100 text-amber-600">
-                  <AppIcon name="document" size="sm" />
-                </span>
-                <div>
-                  <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-stone-500">Dokumen legal</p>
-                  <p class="mt-1 text-sm text-stone-600">Upload dokumen utama agar tim admin bisa memverifikasi akun.</p>
-                </div>
-              </div>
-
-              <div class="grid gap-3">
-                <label class="grid gap-2 rounded-[22px] border border-stone-200/80 bg-white/70 p-3">
-                  <div class="flex items-center justify-between gap-3">
-                    <div>
-                      <span class="block text-sm font-bold text-stone-800">Upload STNK</span>
-                      <span class="block text-xs text-stone-500">PDF atau gambar kendaraan</span>
-                    </div>
-                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-600">
-                      <AppIcon name="documentUpload" size="sm" />
-                    </span>
-                  </div>
-                  <input :disabled="!canEditOnboarding" class="mt-1 text-sm text-stone-500 file:mr-3 file:rounded-xl file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-bold file:text-blue-600 disabled:cursor-not-allowed" type="file" accept=".pdf,image/*" @change="uploadDocument($event, 'stnk')">
-                </label>
-                <p v-if="form.stnkUrl" class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">STNK terunggah.</p>
-
-                <label class="grid gap-2 rounded-[22px] border border-stone-200/80 bg-white/70 p-3">
-                  <div class="flex items-center justify-between gap-3">
-                    <div>
-                      <span class="block text-sm font-bold text-stone-800">Upload SIO</span>
-                      <span class="block text-xs text-stone-500">Surat izin operasional</span>
-                    </div>
-                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-600">
-                      <AppIcon name="shield" size="sm" />
-                    </span>
-                  </div>
-                  <input :disabled="!canEditOnboarding" class="mt-1 text-sm text-stone-500 file:mr-3 file:rounded-xl file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-bold file:text-blue-600 disabled:cursor-not-allowed" type="file" accept=".pdf,image/*" @change="uploadDocument($event, 'sio')">
-                </label>
-                <p v-if="form.sioUrl" class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">SIO terunggah.</p>
-
-                <label class="grid gap-2 rounded-[22px] border border-stone-200/80 bg-white/70 p-3">
-                  <div class="flex items-center justify-between gap-3">
-                    <div>
-                      <span class="block text-sm font-bold text-stone-800">Upload foto armada</span>
-                      <span class="block text-xs text-stone-500">Foto utama unit ambulans</span>
-                    </div>
-                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-600">
-                      <AppIcon name="ambulance" size="sm" />
-                    </span>
-                  </div>
-                  <input
-                    :disabled="!canEditOnboarding"
-                    class="mt-1 text-sm text-stone-500 file:mr-3 file:rounded-xl file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-bold file:text-blue-600 disabled:cursor-not-allowed"
-                    type="file"
-                    accept=".pdf,image/*"
-                    @change="uploadDocument($event, 'fleet-photo')"
-                  >
-                </label>
-                <p v-if="form.fleetPhotoUrl" class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-                  Foto armada terunggah.
-                </p>
-
-                <p v-if="state.uploading" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                  Mengunggah {{ state.uploading }}...
-                </p>
-              </div>
-            </section>
-
-            <section class="rounded-[24px] border border-white/70 bg-white/80 p-4 shadow-[0_14px_30px_rgba(59,42,32,0.08)] backdrop-blur">
-              <div class="mb-4 flex items-start justify-between gap-3">
-                <div class="flex items-start gap-3">
-                  <span class="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-100 text-emerald-600">
-                    <AppIcon name="banknotes" size="sm" />
-                  </span>
+            <div class="grid gap-3">
+              <label class="grid gap-2 rounded-2xl border border-gray-200 bg-white p-3">
+                <div class="flex items-center justify-between gap-3">
                   <div>
-                    <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-stone-500">Range harga layanan</p>
-                    <p class="mt-1 text-sm text-stone-600">Atur kisaran harga per kategori layanan.</p>
+                    <span class="block text-sm font-bold text-gray-900">Upload STNK</span>
+                    <span class="block text-xs text-gray-500">PDF atau gambar kendaraan</span>
                   </div>
+                  <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-600">
+                    <AppIcon name="documentUpload" size="sm" />
+                  </span>
                 </div>
-                <span class="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-600">3 layanan</span>
-              </div>
-
-              <div class="grid gap-3">
-                <article
-                  v-for="rule in form.priceRules"
-                  :key="rule.serviceType"
-                  class="rounded-[22px] border border-stone-200/80 bg-white/70 p-4"
+                <input
+                  :disabled="!canEditOnboarding"
+                  class="mt-1 text-sm text-gray-500 file:mr-3 file:rounded-xl file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-bold file:text-blue-600 disabled:cursor-not-allowed"
+                  type="file"
+                  accept=".pdf,image/*"
+                  @change="uploadDocument($event, 'stnk')"
                 >
-                  <div class="mb-3 flex items-center justify-between gap-3">
-                    <strong class="text-sm font-extrabold text-stone-900">{{ serviceLabels[rule.serviceType] }}</strong>
-                    <span class="inline-flex rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-600">{{ rule.serviceType }}</span>
-                  </div>
-                  <div class="grid grid-cols-2 gap-3">
-                    <label class="grid gap-2 text-sm font-bold text-stone-700">
-                      <span>Harga minimum</span>
-                      <input v-model.number="rule.minAmount" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="number" min="0" required>
-                    </label>
-                    <label class="grid gap-2 text-sm font-bold text-stone-700">
-                      <span>Harga maksimum</span>
-                      <input v-model.number="rule.maxAmount" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="number" min="0" required>
-                    </label>
-                  </div>
-                </article>
-              </div>
-            </section>
+              </label>
+              <p v-if="form.stnkUrl" class="rounded-2xl bg-success-50 px-4 py-3 text-sm text-success-700">STNK terunggah.</p>
 
-            <section class="rounded-[24px] border border-white/70 bg-white/80 p-4 shadow-[0_14px_30px_rgba(59,42,32,0.08)] backdrop-blur">
-              <div class="mb-4 flex items-start gap-3">
-                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-blue-100 text-blue-600">
-                  <AppIcon name="fleet" size="sm" />
+              <label class="grid gap-2 rounded-2xl border border-gray-200 bg-white p-3">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <span class="block text-sm font-bold text-gray-900">Upload SIO</span>
+                    <span class="block text-xs text-gray-500">Surat izin operasional</span>
+                  </div>
+                  <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-600">
+                    <AppIcon name="shield" size="sm" />
+                  </span>
+                </div>
+                <input
+                  :disabled="!canEditOnboarding"
+                  class="mt-1 text-sm text-gray-500 file:mr-3 file:rounded-xl file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-bold file:text-blue-600 disabled:cursor-not-allowed"
+                  type="file"
+                  accept=".pdf,image/*"
+                  @change="uploadDocument($event, 'sio')"
+                >
+              </label>
+              <p v-if="form.sioUrl" class="rounded-2xl bg-success-50 px-4 py-3 text-sm text-success-700">SIO terunggah.</p>
+
+              <label class="grid gap-2 rounded-2xl border border-gray-200 bg-white p-3">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <span class="block text-sm font-bold text-gray-900">Upload foto armada</span>
+                    <span class="block text-xs text-gray-500">Foto utama unit ambulans</span>
+                  </div>
+                  <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-600">
+                    <AppIcon name="ambulance" size="sm" />
+                  </span>
+                </div>
+                <input
+                  :disabled="!canEditOnboarding"
+                  class="mt-1 text-sm text-gray-500 file:mr-3 file:rounded-xl file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-bold file:text-blue-600 disabled:cursor-not-allowed"
+                  type="file"
+                  accept=".pdf,image/*"
+                  @change="uploadDocument($event, 'fleet-photo')"
+                >
+              </label>
+              <p v-if="form.fleetPhotoUrl" class="rounded-2xl bg-success-50 px-4 py-3 text-sm text-success-700">Foto armada terunggah.</p>
+
+              <p v-if="state.uploading" class="rounded-2xl bg-warning-50 px-4 py-3 text-sm text-warning-700">
+                Mengunggah {{ state.uploading }}...
+              </p>
+            </div>
+          </section>
+
+          <section class="surface-card border-white/70 bg-white/90 p-4 backdrop-blur min-[460px]:p-5">
+            <div class="mb-4 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-success-50 text-success-600">
+                  <AppIcon name="banknotes" size="sm" />
                 </span>
                 <div>
-                  <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-stone-500">Armada awal</p>
-                  <p class="mt-1 text-sm text-stone-600">Siapkan unit pertama yang akan tampil di katalog AmbulansKu.</p>
+                  <p class="section-label">Range harga layanan</p>
+                  <p class="mt-1 text-sm text-gray-600">Atur kisaran harga per kategori layanan.</p>
                 </div>
               </div>
+              <span class="pill badge-info">3 layanan</span>
+            </div>
 
-              <div class="grid gap-3">
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Kode unit</span>
-                  <input v-model="form.initialUnit.unitCode" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text" required>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Jenis layanan utama</span>
-                  <select v-model="form.initialUnit.serviceType" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400">
-                    <option value="darurat">Darurat</option>
-                    <option value="terjadwal">Terjadwal</option>
-                    <option value="jenazah">Jenazah</option>
-                  </select>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Tingkat support</span>
-                  <input v-model="form.initialUnit.supportLevel" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text" required>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Tag layanan</span>
-                  <input v-model="form.initialUnit.badgeLabel" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text">
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>No. polisi</span>
-                  <input v-model="form.initialUnit.plateNumber" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text">
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Base area</span>
-                  <input v-model="form.initialUnit.baseArea" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400" type="text" required>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-stone-700">
-                  <span>Warna kartu</span>
-                  <select v-model="form.initialUnit.cardColor" :disabled="!canEditOnboarding" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400">
-                    <option value="mint">Mint</option>
-                    <option value="sand">Sand</option>
-                  </select>
-                </label>
+            <div class="grid gap-3">
+              <article
+                v-for="rule in form.priceRules"
+                :key="rule.serviceType"
+                class="rounded-2xl border border-gray-200 bg-gray-50/70 p-4"
+              >
+                <div class="mb-3 flex items-center justify-between gap-3">
+                  <strong class="text-sm font-extrabold text-gray-900">{{ serviceLabels[rule.serviceType] }}</strong>
+                  <span class="pill bg-white text-gray-700">{{ rule.serviceType }}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="grid gap-2 label-text">
+                    <span>Harga minimum</span>
+                    <input v-model.number="rule.minAmount" class="input-field" type="number" min="0" required>
+                  </label>
+                  <label class="grid gap-2 label-text">
+                    <span>Harga maksimum</span>
+                    <input v-model.number="rule.maxAmount" class="input-field" type="number" min="0" required>
+                  </label>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="surface-card border-white/70 bg-white/90 p-4 backdrop-blur min-[460px]:p-5">
+            <div class="mb-4 flex items-start gap-3">
+              <span class="grid h-10 w-10 place-items-center rounded-2xl bg-blue-50 text-blue-600">
+                <AppIcon name="fleet" size="sm" />
+              </span>
+              <div>
+                <p class="section-label">Armada awal</p>
+                <p class="mt-1 text-sm text-gray-600">Siapkan unit pertama yang akan tampil di katalog AmbulansKu.</p>
               </div>
-            </section>
+            </div>
 
-            <p v-if="state.error" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ state.error }}</p>
-            <p v-if="state.success" class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ state.success }}</p>
+            <div class="grid gap-3">
+              <label class="grid gap-2 label-text">
+                <span>Kode unit</span>
+                <input v-model="form.initialUnit.unitCode" class="input-field" type="text" placeholder="AMB-01" required>
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Jenis layanan utama</span>
+                <select v-model="form.initialUnit.serviceType" class="input-field">
+                  <option value="darurat">Darurat</option>
+                  <option value="terjadwal">Terjadwal</option>
+                  <option value="jenazah">Jenazah</option>
+                </select>
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Tingkat support</span>
+                <input v-model="form.initialUnit.supportLevel" class="input-field" type="text" placeholder="Basic life support" required>
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Tag layanan</span>
+                <input v-model="form.initialUnit.badgeLabel" class="input-field" type="text" placeholder="Siap jalan">
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>No. polisi</span>
+                <input v-model="form.initialUnit.plateNumber" class="input-field" type="text" placeholder="B 1234 XYZ">
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Base area</span>
+                <input v-model="form.initialUnit.baseArea" class="input-field" type="text" placeholder="Depok" required>
+              </label>
+              <label class="grid gap-2 label-text">
+                <span>Warna kartu</span>
+                <select v-model="form.initialUnit.cardColor" class="input-field">
+                  <option value="mint">Mint</option>
+                  <option value="sand">Sand</option>
+                </select>
+              </label>
+            </div>
+          </section>
 
-            <button class="inline-flex items-center justify-center rounded-[20px] bg-gradient-to-b from-blue-500 to-blue-600 px-5 py-4 text-base font-extrabold text-white shadow-[0_18px_32px_rgba(43,104,201,0.28)] disabled:cursor-not-allowed disabled:opacity-70" :disabled="state.saving || !canEditOnboarding">
-              {{ !canEditOnboarding ? "Login untuk submit onboarding" : state.saving ? "Menyimpan..." : "Simpan onboarding mitra" }}
-            </button>
-          </form>
+          <p v-if="state.error" class="rounded-2xl bg-error-50 px-4 py-3 text-sm text-error-700">{{ state.error }}</p>
+          <p v-if="state.success" class="rounded-2xl bg-success-50 px-4 py-3 text-sm text-success-700">{{ state.success }}</p>
+
+          <button class="btn-primary-lg inline-flex items-center justify-center !rounded-2xl !text-base !font-extrabold !text-black shadow-[0_16px_32px_rgba(178,133,45,0.28)] disabled:opacity-70" :disabled="!canEditOnboarding || state.saving">
+            {{ !canEditOnboarding ? "Login untuk submit onboarding" : state.saving ? "Menyimpan..." : "Simpan onboarding mitra" }}
+          </button>
+        </form>
       </div>
 
       <template #nav>
